@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infisical-backend
+  namespace: infisical
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: infisical-backend
+  template:
+    metadata:
+      labels:
+        app: infisical-backend
+    spec:
+      containers:
+      - name: infisical-backend
+        image: infisical/infisical:latest
+        envFrom:
+        - secretRef:
+            name: infisical-secrets
+        env:
+        - name: NODE_ENV
+          value: "production"
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: infisical-service
+  namespace: infisical
+spec:
+  selector:
+    app: infisical-backend
+  ports:
+  - port: 80
+    targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: infisical-ingress
+  namespace: infisical
+  annotations:
+    cert-manager.io/cluster-issuer: "cloudflare-issuer"
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts:
+    - infisical.yourdomain.com
+    secretName: infisical-wildcard-tls
+  rules:
+  - host: infisical.yourdomain.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: infisical-service
+            port:
+              number: 80

@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: supermario-demo
+  namespace: demo
+  labels:
+    app: supermario-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supermario-demo
+  template:
+    metadata:
+      labels:
+        app: supermario-demo
+    spec:
+      containers:
+      - name: supermario-game
+        image: pengbai/docker-supermario:latest
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5

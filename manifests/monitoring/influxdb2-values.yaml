@@ -1,0 +1,24 @@
+influxdb:
+  enabled: true
+  auth:
+    enabled: false
+  persistence:
+    enabled: true
+    size: 10Gi
+  service:
+    type: ClusterIP
+    port: 8086
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - host: influxdb2.server.yourdomain.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: influxdb2-tls
+        hosts:
+          - influxdb2.server.yourdomain.com
+    annotations:
+      cert-manager.io/cluster-issuer: "ca-issuer"

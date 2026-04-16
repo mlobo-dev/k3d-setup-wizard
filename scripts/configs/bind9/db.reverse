@@ -1,0 +1,14 @@
+$TTL    604800
+@       IN      SOA     ns.. admin.. (
+                        2023090401      ; Serial
+                        604800          ; Refresh
+                        86400           ; Retry
+                        2419200         ; Expire
+                        604800 )        ; Negative Cache TTL
+
+; Name servers
+@       IN      NS      ns..
+
+; PTR records
+1     IN      PTR     .
+53      IN      PTR     ns..

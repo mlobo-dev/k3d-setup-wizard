@@ -1,0 +1,14 @@
+$TTL    604800
+@       IN      SOA     ns.server.server.yourdomain.com. admin.server.server.yourdomain.com. (
+                        2023090401      ; Serial
+                        604800          ; Refresh
+                        86400           ; Retry
+                        2419200         ; Expire
+                        604800 )        ; Negative Cache TTL
+
+; Name servers
+@       IN      NS      ns.server.server.yourdomain.com.
+
+; PTR records
+1     IN      PTR     server.server.yourdomain.com.
+53      IN      PTR     ns.server.server.yourdomain.com.

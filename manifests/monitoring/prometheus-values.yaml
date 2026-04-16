@@ -1,0 +1,40 @@
+server:
+  persistentVolume:
+    enabled: true
+    size: 2Gi
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - prometheus.server.yourdomain.com
+    tls:
+      - secretName: prometheus-tls
+        hosts:
+          - prometheus.server.yourdomain.com
+    annotations:
+      cert-manager.io/cluster-issuer: "ca-issuer"
+  remoteWrite:
+    - url: http://influxdb:8086/api/v1/prom/write?db=metrics&u=admin&p=admin123
+
+alertmanager:
+  enabled: true
+  persistentVolume:
+    enabled: true
+    size: 1Gi
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - alertmanager.server.yourdomain.com
+    tls:
+      - secretName: alertmanager-tls
+        hosts:
+          - alertmanager.server.yourdomain.com
+    annotations:
+      cert-manager.io/cluster-issuer: "ca-issuer"
+
+nodeExporter:
+  enabled: true
+
+kubeStateMetrics:
+  enabled: true

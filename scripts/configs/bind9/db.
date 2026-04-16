@@ -1,0 +1,19 @@
+$TTL    604800
+@       IN      SOA     ns.. admin.. (
+                        2023090401      ; Serial
+                        604800          ; Refresh
+                        86400           ; Retry
+                        2419200         ; Expire
+                        604800 )        ; Negative Cache TTL
+
+; Name servers
+@       IN      NS      ns..
+
+; A records
+ns      IN      A       10.69.112.53
+@       IN      A       10.69.112.1
+*       IN      A       10.69.112.1
+
+; Specific services
+grafana IN      CNAME   @
+game    IN      CNAME   @

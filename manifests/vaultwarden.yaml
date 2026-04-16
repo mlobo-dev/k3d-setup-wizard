@@ -1,0 +1,129 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vaultwarden-pvc
+  namespace: vaultwarden
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: local-path
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vaultwarden
+  namespace: vaultwarden
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vaultwarden
+  template:
+    metadata:
+      labels:
+        app: vaultwarden
+    spec:
+      containers:
+      - name: vaultwarden
+        image: vaultwarden/server:latest
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        env:
+        - name: ADMIN_TOKEN
+          value: '$argon2id$v=19$m=4096,t=3,p=1$c2FsdC1hbGVhdG9yaW8tbG9ibw$U7lUMnxssy7xDIGIDJHxsUN/XE1IIhAD/4s2BuII4lo'
+        - name: SIGNUPS_ALLOWED
+          value: "true"
+        - name: SMTP_HOST
+          value: "smtp.resend.com"
+        - name: SMTP_FROM
+          value: "no-reply@yourdomain.com"
+        - name: SMTP_FROM_NAME
+          value: "Facilita Labs Vault"
+        - name: SMTP_PORT
+          value: "465"
+        - name: SMTP_SECURITY
+          value: "force_tls"
+        - name: SMTP_USERNAME
+          value: "resend"
+        - name: SMTP_PASSWORD
+          value: "re_DpRa36vw_4xj3wH3TiUiZzumzNaLq5sHu"
+        - name: HIBP_API_KEY
+          value: "facilita-labs-custom-key"
+        - name: SMTP_TIMEOUT
+          value: "15"
+        - name: DOMAIN
+          value: "https://vault.yourdomain.com"
+        - name: DATABASE_URL
+          value: "data/vaultwarden.db"
+        - name: IIDP_ENABLED
+          value: "true"
+        - name: IIDP_CLIENT_ID
+          value: "vaultwarden"
+        - name: IIDP_CLIENT_SECRET
+          value: "kWf9CGeH5L6Fs9zxEgWVTLzFHyVqYlmD"
+        - name: IIDP_AUTHORITY
+          value: "https://auth.yourdomain.com/realms/your-org"
+        # OIDC Configuration (Legacy/New vars)
+        - name: SSO_ENABLED
+          value: "true"
+        - name: SSO_CLIENT_ID
+          value: "vaultwarden"
+        - name: SSO_CLIENT_SECRET
+          value: "kWf9CGeH5L6Fs9zxEgWVTLzFHyVqYlmD"
+        - name: SSO_AUTHORITY
+          value: "https://auth.yourdomain.com/realms/your-org"
+        ports:
+        - containerPort: 80
+          name: http
+        volumeMounts:
+        - name: vaultwarden-data
+          mountPath: /data
+      volumes:
+      - name: vaultwarden-data
+        persistentVolumeClaim:
+          claimName: vaultwarden-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vaultwarden-service
+  namespace: vaultwarden
+spec:
+  selector:
+    app: vaultwarden
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vaultwarden-ingress
+  namespace: vaultwarden
+  annotations:
+    cert-manager.io/cluster-issuer: "cloudflare-issuer"
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts:
+    - vault.yourdomain.com
+    secretName: vault-wildcard-tls
+  rules:
+  - host: vault.yourdomain.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: vaultwarden-service
+            port:
+              number: 80

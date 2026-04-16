@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infisical-postgresql
+  namespace: infisical
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: infisical-postgresql
+  template:
+    metadata:
+      labels:
+        app: infisical-postgresql
+    spec:
+      containers:
+      - name: postgresql
+        image: postgres:15
+        env:
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        - name: POSTGRES_USER
+          value: "infisical"
+        - name: POSTGRES_PASSWORD
+          value: "infisical"
+        - name: POSTGRES_DB
+          value: "infisical"
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: data-postgresql-0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: infisical-postgresql
+  namespace: infisical
+spec:
+  selector:
+    app: infisical-postgresql
+  ports:
+  - port: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infisical-redis
+  namespace: infisical
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: infisical-redis
+  template:
+    metadata:
+      labels:
+        app: infisical-redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:7
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: redis-data-redis-master-0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: infisical-redis-master
+  namespace: infisical
+spec:
+  selector:
+    app: infisical-redis
+  ports:
+  - port: 6379

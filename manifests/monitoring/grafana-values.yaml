@@ -1,0 +1,45 @@
+grafana:
+  enabled: true
+  adminPassword: admin123
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - grafana.server.yourdomain.com
+    tls:
+      - secretName: grafana-tls
+        hosts:
+          - grafana.server.yourdomain.com
+    annotations:
+      cert-manager.io/cluster-issuer: "ca-issuer"
+  persistence:
+    enabled: true
+    size: 1Gi
+  # Desabilitar instalação automática de plugins para evitar problemas de DNS
+  # plugins:
+  #   - grafana-piechart-panel
+  grafana.ini:
+    server:
+      domain: grafana.server.yourdomain.com
+    analytics:
+      check_for_updates: false
+    grafana_net:
+      url: ""
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+      - name: InfluxDB 1.x
+        type: influxdb
+        url: http://influxdb1:8086
+        database: metrics
+        isDefault: true
+      - name: InfluxDB 2.x
+        type: influxdb
+        url: http://influxdb2:8086
+        database: metrics
+        isDefault: false
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-kube-prometheus-prometheus:9090
+        isDefault: false
